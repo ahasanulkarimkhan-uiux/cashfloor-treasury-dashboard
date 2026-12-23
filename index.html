@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1360">
+<title>Cashfloor | Company Treasury Dashboard</title>
+<meta name="description" content="When does cash reach the least the company can hold? Cashfloor is a company treasury dashboard by Ahasanul Karim Khan.">
+<meta property="og:title" content="Cashfloor | Company Treasury Dashboard">
+<meta property="og:description" content="When does cash reach the least the company can hold?">
+<meta property="og:image" content="https://ahasanulkarimkhan-uiux.github.io/cashfloor-treasury-dashboard/assets/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141519'/%3E%3Cpath d='M9 22V14M16 22V9M23 22v-5' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/menu.css">
+<style>
+:root{--font:"Golos Text",system-ui,sans-serif;--ink:#101512;--muted:#525c57;--bg:#eff1f0;--panel:#fff;--line:#dfe4e1;--fill:#eef1ef;--accent:#0e6b45;--deep:#0b2a1f;--tint:#e3efe9;--quiet:#b9c2be;--lp-edge:var(--line);--lp-pick:var(--tint);--lp-pad:0 24px;--lp-side:360px}
+.app{height:100vh;min-height:740px;display:grid;grid-template-rows:56px 108px minmax(0,1fr);gap:12px;padding-bottom:16px}
+header{background:var(--deep);color:#fff;display:flex;align-items:center;gap:28px;padding:0 28px}
+header,.bar{--focus:#fff}
+.logo{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.logo svg{width:20px;height:18px}
+nav{display:flex;gap:2px}
+nav a,nav button{padding:6px 13px;border-radius:7px;color:#c9d8d1;white-space:nowrap}
+nav [aria-current]{background:#fff;color:var(--deep);font-weight:600}
+.find{margin-left:auto;width:270px;min-width:0;display:flex;align-items:center;justify-content:space-between;background:#ffffff17;border-radius:8px;padding:6px 12px;color:#c9d8d1}
+.who{line-height:1.3;white-space:nowrap}.who span{display:block;color:#c9d8d1;font-size:12px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:0;min-width:0}
+.summary{margin:0 24px;display:grid;grid-template-columns:1.25fr 1.2fr 1fr 1fr 1.2fr;overflow:hidden}
+.summary>div{padding:13px 20px;min-width:0}
+.summary>div+div{border-left:1px solid var(--line)}
+.summary h2{font-size:12px;font-weight:500;color:var(--muted)}
+.big{font-size:28px;font-weight:600;line-height:1.3;letter-spacing:-.015em;white-space:nowrap}
+.big small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub b{color:var(--ink);font-weight:600}
+.summary .floor{background:var(--accent);color:#fff;border:0}
+.summary .floor h2,.summary .floor .sub,.summary .floor .sub b{color:#fff}
+.body{margin:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:12px;min-height:0}
+.col{display:grid;gap:12px;min-height:0;min-width:0}
+.left{grid-template-rows:minmax(0,1.35fr) minmax(0,1fr)}
+.right{grid-template-rows:minmax(0,auto) minmax(0,1fr)}
+.head{display:flex;align-items:center;gap:14px;padding:12px 18px 0}
+.head h2{font-size:15px}
+.head .note{font-size:12px;color:var(--muted)}
+.head .end{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ghost{border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600;white-space:nowrap;line-height:18px}
+.ghost[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.outlook{display:flex;flex-direction:column}
+.outlook .chart{margin:6px 18px 10px}
+.wk{cursor:pointer}.wk rect.hit{fill:transparent}.wk:hover rect.hit{fill:#0e6b450d}
+.flow{display:flex;flex-direction:column}
+.flow .chart{margin:8px 18px 12px}
+.approve{display:flex;flex-direction:column;padding-bottom:10px}
+.approve .head{padding-bottom:6px}
+.approve ul{list-style:none;min-height:0;overflow:auto}
+.approve li label{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:center;padding:0 18px;border-top:1px solid var(--line);height:42px;cursor:pointer}
+.approve li label:has(input:checked){background:var(--tint)}
+.approve input{width:15px;height:15px;accent-color:var(--accent)}
+.approve .t{font-weight:600;line-height:1.3}
+.approve .d{font-size:12px;color:var(--muted);line-height:1.3}
+.approve .d b{color:var(--ink);font-weight:600}
+.bang{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;line-height:1;margin-right:5px;vertical-align:-2px}
+.bar{display:flex;gap:8px;align-items:center;margin:8px 12px 0;background:var(--deep);color:#fff;border-radius:9px;padding:7px 8px 7px 14px;white-space:nowrap}
+.bar span{margin-right:auto}
+.bar button{border-radius:7px;padding:5px 14px;font-size:12px;font-weight:600;background:#ffffff1f;color:#fff}
+.bar button.go{background:#fff;color:var(--deep)}
+.bar button:disabled{opacity:.55;cursor:default}
+.approve label:has(input:disabled){cursor:default}.approve .link{font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:12px}
+.fl{display:flex;gap:3px}.fl i{font-style:normal;font-size:12px;border-radius:6px;padding:12px 14px;min-width:0;white-space:nowrap;overflow:hidden}.fl b{display:block;font-size:17px}
+.none{padding:14px 18px;border-top:1px solid var(--line)}
+.where{display:flex;flex-direction:column;padding-bottom:12px}
+.tiles{flex:1;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:6px;margin:10px 12px 0;min-height:0}
+.tile{border-radius:8px;padding:9px 12px;background:var(--fill);min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+.tile.op{grid-row:1/3;background:var(--deep);color:#fff}
+.tile.tb{background:var(--tint)}
+.tile h3{display:flex;justify-content:space-between;font-size:12px;font-weight:500;gap:6px}
+.tile strong{display:block;font-size:22px;font-weight:600;line-height:1.25}
+.tile p{font-size:12px;line-height:1.35;color:var(--muted)}
+.tile.op p{color:#c9d8d1}
+.meter{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:#7fd3aa}
+.sweep{margin:6px 12px 0;background:var(--accent);color:#fff;border-radius:8px;padding:7px;font-size:12px;font-weight:600;text-align:center}
+.euro{margin:7px 18px 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+/* late payment state */
+.late{display:none;flex-direction:column;padding:0 18px 14px;overflow:auto}
+.late .head{padding:12px 0 8px}
+.late dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;border-top:1px solid var(--line);padding:9px 0}
+.late dt{color:var(--muted)}.late dd{text-align:right;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);margin:2px 0 4px}
+.opts button{text-align:center;padding:5px 4px}
+.verdict{background:var(--tint);border-radius:8px;padding:10px 12px;margin-top:8px}
+.verdict strong{display:block;font-size:15px;line-height:1.35}
+.verdict p{font-size:12px;color:var(--muted);margin-top:3px}
+.late .go{margin-top:10px;background:var(--accent);color:#fff;border-radius:8px;padding:8px;font-size:12px;font-weight:600;text-align:center}
+.is-late .approve{display:none}
+.is-late .late{display:flex}
+@media (min-width:1181px) and (max-height:860px){
+ .approve li label{height:37px}
+ .tile{padding:5px 12px}
+ .tile strong{font-size:18px;line-height:1.2}
+ .tile h3+div{margin-top:0}
+ .tiles{margin-top:8px}
+ .sweep{padding:5px}
+ .euro{margin-top:5px}
+ .where{padding-bottom:9px}
+ .where .head{padding-top:9px}
+}
+@media (min-width:1181px) and (max-height:800px){.tile:last-child p{display:none}.tiles{grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.tile:last-child{padding:3px 12px}.tile:last-child strong{font-size:16px}}
+@media (min-width:1181px) and (max-width:1340px){.summary{grid-template-columns:1.1fr 1.15fr .9fr .9fr 1.45fr}.summary>div{padding:13px 14px}}
+@media (max-width:1180px){
+ .app{height:auto;grid-template-rows:auto auto auto}
+ header{flex-wrap:wrap;padding:10px 16px;gap:8px 16px}.find,.who{display:none}
+ nav{flex-wrap:wrap}
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 16px}
+ .summary>div{border-top:1px solid var(--line)}
+ .summary>div:last-child{grid-column:1/-1}
+ .body{grid-template-columns:minmax(0,1fr);margin:0 16px}
+ .left{grid-template-rows:380px 320px}.right{grid-template-rows:auto 320px}
+ .av{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <a class="logo" href="#"><svg viewBox="0 0 20 18" aria-hidden="true"><path fill="#fff" d="M3 3h4v9H3zM11 7h4v5h-4z"/><path fill="#7fd3aa" d="M0 15h20v3H0z"/></svg>Cashfloor</a>
+  <nav aria-label="Main" id="nav">
+    <a href="?">Treasury</a><a href="?view=outlook">Outlook</a><a href="?view=payments">Payments</a><a href="?view=accounts">Accounts</a>
+  </nav>
+  <input class="find" id="find" type="search" placeholder="Find a payment" aria-label="Find a payment">
+  <div class="who">Halden &amp; Rowe Ltd<span>Amara Okafor · Admin</span></div>
+  <div class="av" aria-hidden="true">AO</div>
+</header>
+
+<section class="panel summary" aria-label="Cash summary">
+  <div><h2>Cash on hand</h2><div class="big" id="cash"></div><div class="sub" id="cashSub"></div></div>
+  <div class="floor"><h2>Cash reaches the $900k floor</h2><div class="big" id="floorDate"></div><div class="sub" id="floorSub"></div></div>
+  <div><h2>Net burn a month</h2><div class="big" id="burn"></div><div class="sub">8% less than November</div></div>
+  <div><h2>Runway to zero</h2><div class="big">19.4 <small>months</small></div><div class="sub">Until Aug 2028</div></div>
+  <div><h2>Spare cash earning interest</h2><div class="big"><span id="spare"></span> <small>at 3.6% APY</small></div><div class="sub" id="spareSub"></div></div>
+</section>
+
+<main class="body">
+  <div class="col left">
+    <section class="panel outlook">
+      <div class="head">
+        <h2>Cash outlook</h2>
+        <span class="note ell" id="lowNote"></span>
+        <div class="end">
+          <button class="ghost" id="lateBtn" aria-pressed="false">Test a late payment</button>
+          <div class="seg" id="range" role="group" aria-label="Range"><button data-v="4" aria-pressed="false">4 wk</button><button data-v="13" aria-pressed="true">13 wk</button><button data-v="12m" aria-pressed="false">14 mo</button></div>
+        </div>
+      </div>
+      <div class="chart" id="outlook" data-label="Expected cash balance against the $900k floor"></div>
+    </section>
+    <section class="panel flow">
+      <div class="head"><h2>Where December’s money went</h2><span class="note ell">$486,210 in · $610,910 out · $124,700 taken from cash</span></div>
+      <div class="chart" id="flow" data-label="December money in and out"></div>
+    </section>
+  </div>
+
+  <div class="col right">
+    <section class="panel approve">
+      <div class="head"><h2>Waiting for approval</h2><div class="end"><div class="seg" id="filter" role="group" aria-label="Show"><button data-v="all" aria-pressed="true"></button><button data-v="check" aria-pressed="false"></button></div></div></div>
+      <ul id="pay"></ul><p class="note none" id="payNone" hidden></p>
+      <div class="bar"><span id="sel"></span><button id="hold">Hold</button><button class="go" id="ok"></button></div>
+    </section>
+
+    <section class="panel late">
+      <div class="head"><h2>If Meridian Foods pays late</h2><div class="end"><button class="ghost" id="lateClose">Close</button></div></div>
+      <dl><dt>Invoice INV-2207</dt><dd>$96,400</dd><dt>Due</dt><dd>Fri 8 Jan 2027</dd><dt>Last 3 invoices paid</dt><dd>41 days late</dd></dl>
+      <div class="seg opts" id="delay" role="group" aria-label="When it pays"><button data-v="0">On time</button><button data-v="4">4 weeks</button><button data-v="8" aria-pressed="true">8 weeks</button><button data-v="never">Never</button></div>
+      <div class="verdict" aria-live="polite"><strong id="vHead"></strong><p id="vText"></p></div>
+      <button class="go" id="remind">Send Meridian a reminder</button>
+    </section>
+
+    <section class="panel where">
+      <div class="head"><h2>Where cash sits</h2><span class="note">$2,418,306</span></div>
+      <div class="tiles">
+        <div class="tile op"><h3><span>Operating ··4417</span><span id="opPct"></span></h3><div><strong id="opSum"></strong><div class="meter" aria-hidden="true"><i id="opBar"></i></div><p id="opNote"></p></div></div>
+        <div class="tile tb"><h3><span>Treasury bills</span><span id="tbPct"></span></h3><div><strong id="tbSum"></strong><p>Matures 14 Jan</p></div></div>
+        <div class="tile"><h3><span>Payroll reserve</span><span>13%</span></h3><div><strong>$312,000</strong><p>Pays out 23 Dec</p></div></div>
+      </div>
+      <button class="sweep" id="sweep"></button><span class="sr" id="said" aria-live="polite"></span>
+      <div class="euro"><span>Euro account, not in the total</span><b>€77,350</b></div>
+    </section>
+  </div>
+</main>
+</div>
+<script src="shared/base.js"></script><script src="shared/menu.js"></script>
+<script>
+const FLOOR=900000, CASH=2418306, BURN=124700, TODAY=new Date(2026,11,22);
+const usd=n=>(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const k=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+'M':'$'+Math.round(n/1000)+'k';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day=d=>d.getDate()+' '+MON[d.getMonth()];
+const floorAfter=months=>new Date(TODAY.getTime()+months*30.437*864e5);
+const months=(CASH-FLOOR)/BURN;                       // 12.2
+const base=floorAfter(months);
+$('#cash').textContent=usd(CASH);
+$('#cashSub').innerHTML='<b>'+usd(-BURN)+'</b> this month';
+$('#burn').textContent=usd(BURN);
+$('#floorDate').textContent=day(base)+' '+base.getFullYear();
+$('#floorSub').innerHTML='In '+months.toFixed(1)+' months at today’s burn';
+
+/* 13 weeks: balance in $k at the end of each week, money in and out */
+const weeks=['21 Dec','28 Dec','4 Jan','11 Jan','18 Jan','25 Jan','1 Feb','8 Feb','15 Feb','22 Feb','1 Mar','8 Mar','15 Mar'];
+const bal=[2418,2262,2318,2094,2140,1862,2034,1996,2208,2150,2092,2030,2071];
+const inn=[32,34,268,30,246,20,292,106,401,74,289,88,301];
+const out=inn.map((v,i)=>i?v-(bal[i]-bal[i-1]):218);
+const INV=96400;
+let range='13', late=false, delay='8', pick=5;
+
+function path(){ // balance with the Meridian invoice moved
+  if(!late) return bal;
+  const due=2, got=delay==='never'?99:due+ +delay;
+  return bal.map((v,i)=>v-((i>=due&&i<got)?INV/1000:0));
+}
+function summaryLine(){
+  if(range==='12m'){$('#lowNote').textContent='Crosses the $900k floor on '+day(base)+' '+base.getFullYear();return}
+  const p=path().slice(0,range==='4'?4:13), lo=Math.min(...p), at=p.indexOf(lo);
+  $('#lowNote').textContent='Lowest '+k(lo*1000)+' in the week of '+weeks[at]+', '+(lo*1000/FLOOR).toFixed(1)+'× the floor';
+}
+
+const drawOutlook=chart($('#outlook'),(svg,W,H)=>{
+  const L=44,R=8,T=8, axis=18, flowH=Math.max(54,H*.22), mainB=H-axis-flowH-8;
+  const long=range==='12m';
+  const n=long?15:(range==='4'?4:13);
+  const lo=long?500:700, hi=2600;
+  const y=v=>T+(hi-v)/(hi-lo)*(mainB-T);
+  const step=(W-L-R)/n, x=i=>L+step*(i+.5);
+  [1500,2000,2500].forEach(v=>{svg.append(S('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'#e6eae8'}),S('text',{x:0,y:y(v)+4,fill:'#525c57',text:'$'+(v/1000).toFixed(1)+'M'}))});
+  // everything under the floor is the danger zone
+  svg.append(S('rect',{x:L,y:y(900),width:W-L-R,height:mainB-y(900),fill:'#dde3e0'}),
+             S('line',{x1:0,x2:W-R,y1:y(900),y2:y(900),stroke:'#101512','stroke-width':3}),
+             S('text',{x:0,y:y(900)-7,fill:'#101512','font-weight':700,text:'Floor $900k'}));
+  if(long){
+    const val=i=>CASH/1000-BURN/1000*i;
+    let d='M'+x(0)+' '+y(val(0));for(let i=1;i<n;i++)d+=' L'+x(i)+' '+y(val(i));
+    svg.append(S('path',{d:d+` L${x(n-1)} ${y(900)} L${x(0)} ${y(900)}Z`,fill:'#0e6b45','fill-opacity':.08}),S('path',{d,fill:'none',stroke:'#0e6b45','stroke-width':2.5}));
+    for(let i=0;i<n;i++){const m=(11+i)%12,yr=2026+Math.floor((11+i)/12);
+      svg.append(S('circle',{cx:x(i),cy:y(val(i)),r:3.5,fill:val(i)<900?'#101512':'#0e6b45'}),S('text',{x:x(i),y:H-4,'text-anchor':'middle',fill:'#525c57',text:MON[m]+(i===0||m===0?' '+String(yr).slice(2):'')}));}
+    const cx=x(months);
+    svg.append(S('circle',{cx,cy:y(900),r:7,fill:'#fff',stroke:'#101512','stroke-width':3}),
+               S('text',{x:cx-10,y:y(900)-12,'text-anchor':'end',fill:'#101512','font-weight':700,text:'Reaches the floor '+day(base)+' '+base.getFullYear()}));
+    const fy=mainB+16;svg.append(S('text',{x:L,y:fy+10,fill:'#525c57',text:'Straight projection at '+usd(BURN)+' a month, with no new funding and no sweep.'}));
+    return;
+  }
+  const p=path();
+  // range if invoices slip
+  let top='',bot=[];for(let i=0;i<n;i++){const s=Math.min(i*22,170);top+=(i?' L':'M')+x(i)+' '+y(p[i]+s*.25);bot.unshift(' L'+x(i)+' '+y(p[i]-s))}
+  svg.append(S('path',{d:top+bot.join('')+'Z',fill:'#0e6b45','fill-opacity':.12}));
+  const line=a=>a.slice(0,n).map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+  if(late&&delay!=='0'){svg.append(S('path',{d:line(bal),fill:'none',stroke:'#7b8782','stroke-width':1.5,'stroke-dasharray':'5 4'}))}
+  svg.append(S('path',{d:line(p),fill:'none',stroke:'#0e6b45','stroke-width':2.5}));
+  // money in and out
+  const mid=mainB+8+flowH/2, max=420, h=v=>Math.max(2,v/max*(flowH/2));
+  svg.append(S('line',{x1:L,x2:W-R,y1:mid,y2:mid,stroke:'#cfd6d3'}),S('text',{x:0,y:mid-6,fill:'#101512',text:'In'}),S('text',{x:0,y:mid+15,fill:'#525c57',text:'Out'}));
+  const bw=Math.min(14,step*.22);
+  for(let i=0;i<n;i++){
+    const g=S('g',{class:'wk',tabindex:0,role:'button','aria-label':'Week of '+weeks[i]+', balance '+k(p[i]*1000)});
+    g.append(S('rect',{class:'hit',x:L+step*i,y:T,width:step,height:H-T}));
+    if(i===pick)g.append(S('line',{x1:x(i),x2:x(i),y1:y(p[i]),y2:mid,stroke:'#101512','stroke-width':1}));
+    g.append(S('rect',{x:x(i)-bw-1,y:mid-h(inn[i]),width:bw,height:h(inn[i]),rx:2,fill:'#0e6b45'}),
+             S('rect',{x:x(i)+1,y:mid,width:bw,height:h(out[i]),rx:2,fill:'#a6b1ac'}),
+             S('circle',{cx:x(i),cy:y(p[i]),r:i===pick?6:4,fill:i===pick?'#101512':'#0e6b45',stroke:'#fff','stroke-width':2}),
+             S('text',{x:x(i),y:H-4,'text-anchor':'middle',fill:i===pick?'#101512':'#525c57','font-weight':i===pick?700:400,text:(n===13&&step<48&&i%2)?'':weeks[i]}));
+    const go=()=>{pick=i;drawOutlook();$$('#outlook .wk')[i].focus()};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+    svg.append(g);
+  }
+  // detail of the picked week
+  if(pick<n){
+    const t=`Week of ${weeks[pick]}: ${k(p[pick]*1000)} left, ${k(inn[pick]*1000)} in, ${k(out[pick]*1000)} out`;
+    const c=document.createElement('canvas').getContext('2d');c.font='600 12px "Golos Text"';
+    const tw=c.measureText(t).width+24, tx=Math.max(L,Math.min(W-R-tw,x(pick)-tw/2)), ty=Math.min(y(p[pick])+26,y(900)-52);
+    svg.append(S('rect',{x:tx,y:ty,width:tw,height:26,rx:7,fill:'#0b2a1f'}),S('text',{x:tx+12,y:ty+17,fill:'#fff','font-weight':600,text:t}));
+  }
+});
+
+chart($('#flow'),(svg,W,H)=>{
+  const src=[['Card revenue',232400],['Invoices paid',213800],['Interest and other',40010],['Taken from cash',124700]];
+  const dst=[['Payroll, 2 runs',372800],['Vendors and software',122180],['Rent and tax',81930],['Card spend',34000]];
+  const total=610910, gap=8, lw=Math.max(178,Math.min(190,W*.24)), bw=8;
+  const x0=lw, x1=W/2-bw/2, x2=W-lw-bw, scale=(H-gap*3)/total;
+  const thick=v=>Math.max(3,v*scale);
+  let midY=(H-total*scale)/2, inY=midY, outY=midY;
+  const ribbon=(ax,ay,bx,by,h,fill)=>{const m=(ax+bx)/2;svg.append(S('path',{d:`M${ax} ${ay}C${m} ${ay} ${m} ${by} ${bx} ${by}V${by+h}C${m} ${by+h} ${m} ${ay+h} ${ax} ${ay+h}Z`,fill}))};
+  const side=(list,left)=>{let y=0;list.forEach(([name,v],i)=>{
+    const h=thick(v), cash=name==='Taken from cash';
+    const bx=left?x0:x2, ty=Math.min(H-3,Math.max(10,y+h/2+4));
+    if(left){ribbon(x0+bw,y,x1,inY,v*scale,cash?'#c3d9ce':'#dde4e1');inY+=v*scale}
+    else{ribbon(x1+bw,outY,x2,y,v*scale,'#e2e6e4');outY+=v*scale}
+    svg.append(S('rect',{x:bx,y,width:bw,height:h,fill:cash?'#0e6b45':(left?'#5d6b65':'#9aa6a1')}));
+    const t=S('text',{x:left?x0-8:x2+bw+8,y:ty,'text-anchor':left?'end':'start',fill:'#101512','font-weight':cash?700:500,text:name+' '});
+    t.append(S('tspan',{fill:'#525c57','font-weight':400,text:k(v)}));svg.append(t);
+    y+=h+gap;});};
+  side(src,true);side(dst,false);
+  svg.append(S('rect',{x:x1,y:midY,width:bw,height:total*scale,fill:'#0b2a1f'}));
+});
+
+const pay=[
+ ['Gusto payroll, 42 people','Due Wed 23 Dec · 1 of 2 signed',186400],
+ ['Amazon Web Services','Due 24 Dec · matches PO-311',14208],
+ ['WeWork Southbank','Due 31 Dec · recurring',12750],
+ ['New payee: Vantor Labs','Bank details added today',23800,'check'],
+ ['Figma','Due 29 Dec · card on file',1125],
+ ['Orbit Labs refund','Raised by J. Price',3502]];
+/* one state for the front page and the Payments page */
+let st=mem.get('pay',{}), last=null, show='all';
+const demo=params.get('state')==='picked';
+const keep=()=>mem.set('pay',st), odd=p=>p[3]==='check'&&!st.checked, stateOf=i=>st[i]||'';
+let ticked=new Set(demo?[0,1,2]:[]);
+function drawPay(){
+  const q=$('#find').value.trim().toLowerCase(), wait=pay.map((p,i)=>i).filter(i=>stateOf(i)!=='Approved');
+  const rows=wait.filter(i=>(show!=='check'||odd(pay[i]))&&(!q||(pay[i][0]+' '+pay[i][1]).toLowerCase().includes(q)));
+  ticked=new Set([...ticked].filter(i=>rows.includes(i)&&!odd(pay[i])));
+  $$('#filter button').forEach(b=>b.textContent=b.dataset.v==='all'?'All '+wait.length:'To check '+wait.filter(i=>odd(pay[i])).length);
+  $('#pay').innerHTML=rows.map(i=>{const p=pay[i],o=odd(p),d=o?'<b><span class="bang" aria-hidden="true">!</span>New bank details</b> · <button class="link" data-check="1">Mark as checked</button>':stateOf(i)?'<b>On hold</b> · '+p[1]:p[1];
+    return `<li><label><input type="checkbox" data-i="${i}" aria-label="${p[0]}, ${usd(p[2])}" ${o?'disabled':''} ${ticked.has(i)?'checked':''}><span style="min-width:0"><span class="t ell" style="display:block">${p[0]}</span><span class="d ell" style="display:block">${d}</span></span><span>${usd(p[2])}</span></label></li>`}).join('');
+  $('#payNone').hidden=rows.length>0;
+  $('#payNone').textContent=q?'No payment matches your search.':show==='check'?'Nothing left to check.':'Nothing is waiting. Every payment is approved.';
+  total();
+}
+function total(){
+  const on=[...ticked];
+  if(on.length)last=null;
+  $('#sel').textContent=on.length?on.length+' selected · '+usd(on.reduce((a,i)=>a+pay[i][2],0)):last?last.text:'Tick the payments to approve';
+  $('#hold').textContent=last?'Undo':'Hold';$('#hold').disabled=!on.length&&!last;
+  $('#ok').textContent=on.length?'Approve '+on.length:'Approve';$('#ok').disabled=!on.length;
+}
+const say=t=>$('#said').textContent=t;
+const settle=v=>{const on=[...ticked],before=st;st={...st};on.forEach(i=>st[i]=v);keep();ticked.clear();last={before,text:on.length+(v==='Approved'?' approved, ':' on hold, ')+usd(on.reduce((a,i)=>a+pay[i][2],0))};say(last.text);drawPay()};
+$('#pay').addEventListener('change',e=>{const i=+e.target.dataset.i;if(e.target.checked)ticked.add(i);else ticked=new Set([...ticked].filter(x=>x!==i));total()});
+$('#pay').addEventListener('click',e=>{if(e.target.closest('[data-check]')){e.preventDefault();st={...st,checked:1};keep();say('Vantor Labs marked as checked');drawPay()}});
+$('#ok').onclick=()=>settle('Approved');
+$('#hold').onclick=()=>{if(ticked.size)settle('On hold');else if(last){st=last.before;last=null;keep();say('Undone');drawPay()}};
+seg($('#filter'),v=>{show=v;drawPay()});$('#find').addEventListener('input',drawPay);drawPay();
+
+/* above the floor = all dollar cash minus $900k; the floor itself stays in Operating */
+const FREE=304880, moved=()=>mem.get('swept',false), opNow=()=>1204880-(moved()?FREE:0), tbNow=()=>901426+(moved()?FREE:0);
+function drawCash(){
+  const above=CASH-FLOOR, pc=v=>Math.round(v/CASH*100)+'%';
+  $('#spare').textContent=Math.round(tbNow()/above*100)+'%';$('#spareSub').textContent=usd(tbNow())+' of '+usd(above)+' above the floor';
+  $('#opPct').textContent=pc(opNow());$('#opSum').textContent=usd(opNow());$('#opBar').style.width=(opNow()-FLOOR)/opNow()*100+'%';
+  $('#opNote').textContent=moved()?'Holds the $900k floor':usd(FREE)+' free to sweep';
+  $('#tbPct').textContent=pc(tbNow());$('#tbSum').textContent=usd(tbNow());
+  $('#sweep').textContent=moved()?usd(FREE)+' moved to Treasury bills · Undo':'Sweep '+usd(FREE)+' to Treasury bills';
+}
+$('#sweep').onclick=()=>{mem.set('swept',!moved());say(moved()?usd(FREE)+' moved to Treasury bills':'Undone');drawCash()};drawCash();
+const page=params.get('view');$('#nav a[href="'+(page?'?view='+page:'?')+'"]').setAttribute('aria-current','page');
+if(page){
+  $('.body').style.display='none';$('#find').style.visibility='hidden';const host=document.createElement('div');$('#app').append(host);
+  if(page==='outlook')listPage(host,{title:'Thirteen weeks ahead',sub:'Balance at the end of each week',figs:[['$1.86M','lowest week, 25 Jan'],['$962,000','above the floor that week']],head:'Week by week',cols:['Week of',['Money in'],['Money out'],['Balance'],['Above the floor'],'Room left'],rows:weeks.map((w,i)=>[w,inn[i],out[i],bal[i]]),pick:5,
+    cell:r=>['<b>'+r[0]+'</b>',usd(r[1]*1000),usd(r[2]*1000),'<b>'+usd(r[3]*1000)+'</b>',usd((r[3]-900)*1000),meter(r[3]-900,1518)],side:r=>({h:'Week of '+r[0],p:r[2]>200?'A payroll week':'No payroll',facts:[['In',usd(r[1]*1000)],['Out',usd(r[2]*1000)],['Left at the end',usd(r[3]*1000)],['Above the floor',usd((r[3]-900)*1000)]],note:r[0]==='25 Jan'?'The lowest point of the quarter. Payroll leaves before two large invoices arrive.':'',link:['Test a late payment','?state=late']})});
+  if(page==='payments'){const wait=g=>pay.filter(p=>g(p)!=='Approved');
+   listPage(host,{title:g=>wait(g).length?wait(g).length+' payment'+(wait(g).length>1?'s':'')+' to approve':'Every payment is approved',sub:'Payroll needs a second signature',own:1,figs:g=>[[usd(wait(g).reduce((a,p)=>a+p[2],0)),'waiting'],[String(pay.filter(odd).length),'to check first']],
+    get:p=>stateOf(pay.indexOf(p)),set:(p,v)=>{st=v==='check'||v==='uncheck'?{...st,checked:v==='check'?1:0}:{...st,[pay.indexOf(p)]:v};keep()},
+    filters:[['Waiting',(p,v)=>v!=='Approved'],['To check',p=>odd(p)],['Approved',(p,v)=>v==='Approved'],['All',()=>true]],cols:['Payment','Details',['Amount'],'Status'],rows:pay,
+    cell:(p,v)=>['<b>'+p[0]+'</b>',p[1],'<b>'+usd(p[2])+'</b>',tagged(v||(odd(p)?'Check first':'Ready'),!!v||odd(p))],
+    side:(p,v)=>({h:p[0],p:p[1],facts:[['Amount',usd(p[2])],['From','Operating ··4417'],['Status',v||(odd(p)?'Check first':'Ready')]],note:odd(p)?'The bank details of this payee were added today. Call them before you approve.':p[3]?'The bank details were checked.':'',btns:odd(p)?[['Mark as checked','check']]:[['Approve','Approved'],['Put on hold','On hold'],...(p[3]?[['Take back the check','uncheck']]:[])]})})}
+  if(page==='accounts')listPage(host,{title:'Four accounts',sub:'Three count towards cash on hand',figs:[['$2,418,306','cash on hand'],[usd(tbNow()),'earning interest']],head:'Accounts',view:(()=>{const p=v=>v/CASH*100+'%',free=opNow()-FLOOR;return `<div class="fl"><i style="width:${p(FLOOR)};background:var(--deep);color:#fff">Floor<b>$900,000</b></i>${free?`<i style="width:${p(free)};background:#7fd3aa">Free<b>${usd(free)}</b></i>`:''}<i style="width:${p(tbNow())};background:var(--accent);color:#fff">Treasury bills<b>${usd(tbNow())}</b></i><i style="width:${p(312000)};background:var(--tint)">Payroll<b>$312,000</b></i></div><p class="note" style="font-size:12px;color:var(--muted);margin-top:10px">$1,518,306 sits above the floor. The floor stays in the Operating account.</p>`})(),cols:['Account','Used for',['Balance'],'Share of cash',['Interest']],rows:[['Operating ··4417','Daily payments',opNow(),'0.0%',moved()?'Holds the $900k floor.':'$304,880 is free to sweep and earns nothing.'],['Treasury bills','Spare cash',tbNow(),'3.6%','Matures on 14 Jan.'],['Payroll reserve','Salaries',312000,'0.0%','Pays out on 23 Dec.'],['Euro account','Suppliers in Europe',0,'0.0%','Not part of the dollar total.']],
+    cell:r=>['<b>'+r[0]+'</b>',r[1],'<b>'+(r[2]?usd(r[2]):'€77,350')+'</b>',meter(r[2],2418306),r[3]],side:r=>({h:r[0],p:r[1],facts:[['Balance',r[2]?usd(r[2]):'€77,350'],['Share of cash',Math.round(r[2]/24183.06)+'%'],['Interest',r[3]]],note:r[4],link:r[0][0]==='O'?[moved()?'See it on Treasury':'Sweep it on Treasury','?']:null})});
+}
+act('#remind','Reminder sent to Meridian');
+seg($('#range'),v=>{range=v;if(late&&v!=='13')setLate(false);summaryLine();drawOutlook()});
+
+function verdict(){
+  const lowBase=Math.min(...bal)*1000, lowNow=Math.min(...path())*1000;
+  if(delay==='never'){
+    const d=floorAfter(months-INV/BURN), diff=Math.round((base-d)/864e5);
+    $('#vHead').textContent='Floor date moves to '+day(d)+' '+d.getFullYear();
+    $('#vText').textContent=diff+' days earlier. The lowest week falls from '+k(lowBase)+' to '+k(lowNow)+'.';
+  }else if(delay==='0'){
+    $('#vHead').textContent='Floor date stays '+day(base)+' '+base.getFullYear();
+    $('#vText').textContent='The lowest week is '+k(lowBase)+'.';
+  }else{
+    $('#vHead').textContent='Floor date stays '+day(base)+' '+base.getFullYear();
+    $('#vText').textContent='A late payment moves cash between weeks, not the floor date. '+(lowNow<lowBase?'The lowest week falls from '+k(lowBase)+' to '+k(lowNow)+'.':'The lowest week stays '+k(lowBase)+', because the money arrives before it.');
+  }
+}
+function setLate(on){late=on;$('#app').classList.toggle('is-late',on);$('#lateBtn').setAttribute('aria-pressed',on);if(on){range='13';$$('#range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='13'))}summaryLine();verdict();drawOutlook()}
+$('#lateBtn').onclick=()=>setLate(!late);$('#lateClose').onclick=()=>setLate(false);
+seg($('#delay'),v=>{delay=v;summaryLine();verdict();drawOutlook()});
+
+if(params.get('range')){range=params.get('range');$$('#range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===range))}
+if(params.get('delay')){delay=params.get('delay');$$('#delay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===delay))}
+summaryLine();verdict();
+if(params.get('state')==='late')setLate(true);
+</script>
+</body>
+</html>
